@@ -6,10 +6,10 @@
   "version": "0.50.3",
   "licence": "MIT",
   "min_app_version": "0.50.0",
-  "summary": "Gears, gear pairs and gearboxes as components: involute, bevel, worm, planetary and cycloidal gears, timing pulleys, sprockets, ratchets and Geneva drives, ready to 3D print.",
-  "description": "Every part is a component; pairs and gearboxes come in mesh and joined, so they turn together. Fits for 3D printing, six bore shapes and hubs; Edit gear reopens any gear's form to change it. Based on Gears by bbonsen.",
+  "summary": "Gears, pairs and gearboxes as components: involute, bevel, worm, planetary and cycloidal gears, pulleys, sprockets, ratchets and Geneva drives.",
+  "description": "Every part is a component; pairs and gearboxes come in mesh and joined, so they turn together. Fits for 3D printing, six bore shapes, hubs and Edit gear. Based on Gears by bbonsen.",
   "category": "generators",
-  "tags": ["gears", "mechanisms", "3d-printing", "gearbox", "involute", "helical", "bevel", "worm", "planetary", "cycloidal", "pulley", "sprocket"],
+  "tags": ["gears", "gearbox", "3d-printing", "involute", "helical", "bevel", "worm", "planetary", "cycloidal", "pulley"],
   "permissions": ["commands:body", "commands:browser", "commands:component", "commands:document", "commands:joint", "commands:occurrence", "commands:sketch", "commands:solid", "commands:storage", "commands:timeline"],
   "files": [
     { "asset": "omigears-0.50.3.zip", "role": "package" },

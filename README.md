@@ -346,7 +346,8 @@ SolidCraft offers the release to installed copies at their next start or within 
 Workshop reads `solidcraft-workshop.json` from `main` and the files it names at the tag of its
 version. After each release, check `omigamedev/omigears` under **List from GitHub** on the
 Workshop's publish page. The listing's description is `workshop-description.md`, pasted into the
-listing's **Edit** › Description.
+listing's **Edit** › Description. The Workshop checks the file: a summary of at most 160 characters,
+a `description` of at most 200, and at most 10 tags.
 
 Releases up to 0.50.3 were made in the repository now archived as
 [omigears-legacy](https://github.com/omigamedev/omigears-legacy). 0.50.3 is published here too,
