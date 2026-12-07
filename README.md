@@ -37,31 +37,38 @@ planetary set's planets, a gear train's compound gears and its two plates. Parts
 together are **joined**: each gear turns on a revolute joint and the joints are coupled with the
 right ratio, so driving one (Assemble > Drive Joints) turns the rest. A housing is held still.
 
+**Every part is made to be printed.** It marks the flat face it prints on, so **File > Send to
+Slicer** lays it down the way it was drawn to print, and a printed part's holes are sized from the
+design's printer profile, the one every [Omi plugin](https://github.com/omigamedev/omicore) reads
+([What every form has](#what-every-form-has)).
+
 The result is ordinary editable sketches, extrudes, sweeps, lofts, revolves and coils. The
 timeline names each feature after its part ("Spur gear z20 m2", with its sketch "Spur gear z20 m2
 profile"). A run is a single undo step. The design also keeps each run's inputs, so **Edit gear**
 can reopen its form and change it ([Editing a gear](#editing-a-gear)). The plugin needs no file,
 network or settings access.
 
-![OmiGears: all you need is gears](images/omigears-landscape.png)
+![A planetary set, a herringbone pair, a worm and its wheel, a cycloidal drive, a rack and pinion and a bevel pair, made by OmiGears](images/omigears-landscape.png)
 
-The pictures here are gears OmiGears made in SolidCraft and put in mesh there, then rendered in
-Blender.
+The pictures here are SolidCraft's own renders of what OmiGears made: omicore's `tools/shots.py`
+builds each scene of `plugins/omigears/shots.json` with the plugin in a headless SolidCraft, and
+pictures it there.
 
 ## Install
 
-**Requires SolidCraft 0.50.0 or later.** OmiGears' version follows the SolidCraft release it
-targets: 0.50.3 is built and tested for SolidCraft 0.50.0.
+**Requires SolidCraft 0.51.0 or later.** OmiGears' version follows the SolidCraft release it
+targets: 0.51.0 is built for SolidCraft 0.51 and tested on 0.51.2.
 
-Download `omigears-0.50.3.zip` from the
+Download `omigears-0.51.0.zip` from the
 [latest release](https://github.com/omigamedev/omigears/releases/latest). In SolidCraft
 (desktop), open **Preferences > Plugins > Install plugin…** and pick it. The review lists the
-SolidCraft commands it may use (sketches, solids, components, joints, the timeline and its own
-data in the design); it asks for no file or network access, and its fuel and memory requests fit
-SolidCraft's default limits. You can also install it from a script:
+SolidCraft commands it may use (sketches, solids, components, joints, the timeline, the design's
+parameters, print faces, whether a run is a preview, and its own data in the design); it asks for
+no file or network access, and its fuel and memory requests fit SolidCraft's default limits. You
+can also install it from a script:
 
 ```json
-[{"command":"plugin.install","params":{"path":"omigears-0.50.3.zip"}}]
+[{"command":"plugin.install","params":{"path":"omigears-0.51.0.zip"}}]
 ```
 
 OmiGears' plugin id is `omigears`, so its commands are `omigears.spur` and so on. A newer
@@ -70,19 +77,16 @@ GearsCraft 0.50.0 (id `gears`) first, or you get two sets of buttons.
 
 **Updates.** SolidCraft looks for newer versions itself, at each start and once a day, among the
 releases of [omigamedev/omigears](https://github.com/omigamedev/omigears). A newer one shows
-**Update to …** on the plugin's card in **Preferences > Plugins**.
+**Update to …** on the plugin's card in **Preferences > Plugins**: with OmiGears 0.50.3 installed
+in SolidCraft 0.51, that is how 0.51.0 arrives.
 
 ## The two buttons
 
 The Model tab's Plugins group shows **Gears** (single gears, pairs, and Edit gear) and **Gear
 drives** (sets, gearboxes, pulleys, sprockets, the ratchet and the Geneva drive). Each opens a
 menu of its commands by their titles; the Plugins menu lists them all. A command you pin to the
-ribbon keeps its own button.
-
-![The command icons at 96 px and 24 px, in the light and dark themes](images/contact-sheet.png)
-
-The icons are drawn like SolidCraft's own (`tools/make_icons.py`; `tools/icon_sheet.py` renders
-this sheet with Inkscape).
+ribbon keeps its own button. The icons are drawn like SolidCraft's own, by
+`plugins/omigears/tools/make_icons.py` in omicore.
 
 ## What every form has
 
@@ -90,14 +94,47 @@ this sheet with Inkscape).
 
 | Made by | Backlash | Bore clearance |
 |---|---|---|
-| 3D printing (FDM), the default | 0.1 mm off each tooth, 0.04 × module above module 2.5 | 0.2 mm on a bore's diameter or its width across flats |
+| 3D printing (FDM), the default | 0.1 mm off each tooth, 0.04 × module above module 2.5 | The printer profile's hole compensation and a fit class: 0.35 mm on a bore with the default profile (below) |
 | Machining (exact size) | 0 | 0 |
 | Custom | as given | as given |
 
 A printed tooth comes out a little thick and a printed hole a little small, so a pair drawn exact
-binds and a shaft does not go in. The same clearance widens a pulley's grooves and a sprocket's
-seats, and sets the running gaps in the gearboxes. A printed gear's reply also says when a 0.4 mm
-nozzle will not do its teeth justice: a module under 1, or tips thinner than one printed line.
+binds and a shaft does not go in. A printed part's holes take the printer profile's **hole
+compensation** (`print_hole_comp`), which makes up for holes printing small, and on top of it the
+**fit class** each hole needs. Both are added to the hole's diameter, or to its width across flats:
+
+| Hole | Fit class | With the default profile |
+|---|---|---|
+| A bore that holds a part on its shaft, and what fits a bought part the same way: a pulley's grooves, a sprocket's seats, a Geneva drive's slots, a gear train's plates' holes for the shafts | snug | 0.2 + 0.15 = 0.35 mm |
+| A hole a part turns on: a planet on its pin, a gear train's compound gear on its shaft, a cycloidal reducer's disc on its journal, a pawl on its pivot | sliding | 0.2 + 0.35 = 0.55 mm |
+| A seat a bearing is pressed into: the cycloidal drive's disc bore | press | 0.2 − 0.05 = 0.15 mm |
+
+The gearboxes' running gaps, between parts stacked on one axis, are the bore clearance (at least
+0.1 mm) and 0.1 mm more: 0.45 mm with the default profile (the reply's `axial_gap_mm`). The
+reply's `fit` gives the backlash and the clearances the part was drawn with, `bore_clearance_mm`
+and `running_clearance_mm`. A printed gear's reply also says when a 0.4 mm nozzle will not do its
+teeth justice: a module under 1, or tips thinner than one printed line.
+
+**The printer profile** is a set of design parameters, saved with the design, that every Omi
+plugin reads: the hole compensation `print_hole_comp`, the fit classes `print_fit_press`,
+`print_fit_snug`, `print_fit_sliding` and `print_fit_loose` (each added to a hole's diameter after
+the compensation), the nozzle, the layer height and the rest. Set them with OmiPrint's **Printer
+profile** command (`omiprint.printer`), which also makes the test pieces that measure them
+([OmiPrint's printer profile](https://github.com/omigamedev/omiprint#the-printer-profile)), or
+change them in SolidCraft's Parameters list. A design without them takes a Bambu Lab P2S with a
+0.4 mm nozzle: hole compensation 0.2 mm, press fit −0.05, snug +0.15, sliding +0.35 and loose
++0.55. If your slicer compensates holes itself (X-Y hole compensation in Bambu Studio and Orca),
+set `print_hole_comp` to 0, never both: each fit class still leaves its hole its room, 0.15 mm on a
+bore. OmiGears reads the profile only for a part that is printed: **Machining** and **Custom**
+don't look at it.
+
+**Print face.** Every part is marked with the flat face it prints on (`body.print_face`): a gear,
+a pulley or a sprocket on its base, the hub on top; a bevel gear on its back; a rack on its side;
+each half of a printed worm on its cut, a machined worm on an end; a gearbox's carrier on its
+plate. SolidCraft tints the face; **File > Send to
+Slicer**, and STL and 3MF exports with `lay_on_print_faces`, lay each part on it. The reply lists
+the bodies marked as `print_faces`; a face SolidCraft refuses is one of its `warnings`, and the
+part is made all the same.
 
 **Bore** takes a shaft of any of six sections:
 
@@ -119,14 +156,20 @@ design itself, so they are made only when the parts go into the design, not into
 you are working in.
 
 Fields that only matter for another field's value are hidden until they do, and a hidden field is
-not read: a script that gives one is told nothing, it simply has no effect.
+not read: a script that gives one is told nothing, it simply has no effect. A script that gives
+such a field gives the one it hangs off too, `{"fit": "custom", "clearance": 0.3}`, unless the
+field shows for that one's default: a mate's bore is kept when a script leaves out **Build the
+mating gear too**, which is on by default.
 
 **Names.** Every name a run gives gets a suffix when the design already has it: a second
 identical spur is "Spur gear z20 m2 (2)".
 
-**Long jobs.** `herringbone`, `worm`, `bevel` and `hypoid` run as long jobs: up to ten minutes,
-with a progress row and a cancel button, and no live preview. The others preview as you type and
-must finish within 30 s.
+**Previews.** Every gear's form previews it as you change the form, herringbone, worm, bevel and
+hypoid gears too, and the run you keep builds the full part. A preview builds the slow gears
+lighter, in the same kinds of steps: involute flanks through four points, a herringbone gear's
+halves left side by side instead of joined, a bevel or hypoid gear's flanks straight, and no print
+faces. SolidCraft 0.51 counts only the plugin's own computing against an entry's 30 s, not the
+time SolidCraft takes to build the sweeps and lofts, so no entry has to run as a long job.
 
 ## Editing a gear
 
@@ -136,7 +179,8 @@ follows undo and redo.
 
 **Edit gear** (in the Gears menu) changes a gear, a pair or a whole gearbox after the fact. Pick
 any of its bodies, or one of its faces, and Run: its own form opens, filled in with the inputs it
-was made with. Change them and Run again.
+was made with. Change them and **Apply**. The form opens with its Preview off: turn it on to see
+the change first.
 
 - **Most changes are made in place**: more teeth, another module, width, bore, fit. A part that
   takes the same kinds of sketches and features as before keeps them: each sketch takes its new
@@ -153,7 +197,8 @@ was made with. Change them and Run again.
   every part the edit places. A changed mate lands in mesh with the gear where the gear is.
 - **Joints are made again**, since a joint holds its part still, and turned as far as they
   were.
-- **Names follow the new inputs**, as a new run's would.
+- **Each part is laid on its print face again**, once it is where it ends.
+- **The names OmiGears gave follow the new inputs**, as a new run's would.
 - **If everything of the gear was deleted**, the edit makes it anew.
 
 While it works, the edit rolls the history back to just before the gear, so later features are
@@ -166,7 +211,9 @@ Limits:
 - Edit gear opens a form, so it needs the app. In a script, through MCP or in
   `solidcraft-cli plugin test`, call the gear's command with the inputs to change and `"op"` set
   to the gear's record, which every run's reply gives as `record`: `{"teeth": 24, "op": "1"}`
-  changes gear 1 to 24 teeth and keeps its other inputs.
+  changes gear 1 to 24 teeth and keeps its other inputs. An input shown only for some choice
+  needs that choice given too, as in any script: a gear sized by a pitch takes a module with
+  `"tooth_size": "module"`.
 - A design whose OmiGears data a newer version saved is only read: this version makes gears in
   it, but does not record or edit them.
 
@@ -175,7 +222,8 @@ Limits:
 | Field | Default | |
 |---|---|---|
 | Teeth | 20 | 6 to 150 |
-| Module (mm) | 2 | The pitch diameter is module × teeth. Gears mesh only with the same module. For a helical gear this is the normal module |
+| Tooth size | Module | The module typed below, a diametral pitch (32P, 48P, 64P) or Tamiya's module 0.6: see [Tooth size](#tooth-size) |
+| Module (mm) | 2 | Shown while Tooth size is Module. The pitch diameter is module × teeth. Gears mesh only with the same module. For a helical gear this is the normal module |
 | Pressure angle (°) | 20 | 25 carries more load and takes fewer teeth without undercut |
 | Helix angle (°), Hand | 20, right | `helical` and `herringbone`. A mating gear has the same angle and the other hand |
 | Face width (mm) | 10 (herringbone 20) | |
@@ -196,25 +244,61 @@ A helical gear whose teeth lean across less than half a pitch of its face runs l
 than a spur gear; the reply says what face width gives a full pitch. A herringbone gear cancels
 the axial thrust a helical pair makes and prints flat without support.
 
+![A herringbone pair, 20 and 30 teeth, turning on its coupled joints](images/herringbone-turning.gif)
+
+### Tooth size
+
+RC cars' gears are sized by a diametral pitch P, teeth per inch of pitch diameter, and **Tooth
+size** offers the three common ones beside Tamiya's module:
+
+| Tooth size | Module (mm) | |
+|---|---|---|
+| Module | as typed | The **Module** field below it |
+| 32P | 0.794 | Coarse RC car gears |
+| 48P | 0.529 | Most RC cars' pinions and spurs |
+| 64P | 0.397 | Fine RC car gears |
+| Tamiya module 0.6 | 0.6 | Tamiya's pinions and spur gears |
+
+The module is 25.4 / P, and gears in mesh have the same tooth size. On helical and herringbone
+gears P is the **normal** diametral pitch, square to the slanted teeth, as their module is the
+normal module: a 20-tooth 48P gear with a 20° helix is 11.26 mm across its pitch circle, where a
+48P spur gear of 20 teeth is 10.58. Internal gears, racks, planetary sets, the planetary gearbox
+and the gear train take the same choice. A part sized by a pitch is named by it ("Spur gear z24
+48P"), and its reply gives `diametral_pitch`. These are small teeth for a 0.4 mm nozzle: see
+[Printing gears](#printing-gears).
+
 ## Internal gears, racks and planetary sets
 
 `internal` makes a ring of 12 to 300 teeth with a rim outside the tooth roots (automatic: 3 ×
 module). **Pinion's teeth** also builds the spur pinion in mesh inside it; the ring's tips are
 then kept clear of that pinion's flanks.
 
+![An internal gear of 60 teeth and the 28-tooth pinion that runs in it](images/internal.png)
+
 `rack` makes a rack along X with its pitch line on y = 0, and by default the 16-tooth pinion over
-its middle tooth. The pinion turns and the rack slides, coupled as a rack and pinion.
+its middle tooth. The pinion turns and the rack slides, coupled as a rack and pinion. The rack
+prints lying on its side, its teeth's profile on the bed as a gear's is.
+
+![A rack and its 16-tooth pinion](images/rack.png)
 
 `planetary` makes a sun, its planets and a ring: the ring has sun + 2 × planet teeth, and the
 planets space evenly only when sun + ring teeth divide by their number, which the form checks.
-The planets are placements of one component.
+The planets are placements of one component; printed, they turn on their pins (**Planets' bore**)
+with the sliding fit.
+
+![A 12/18/48 planetary set: the sun, three planets and the ring](images/planetary.png)
 
 ## Bevel and hypoid gears
 
 `bevel` makes a straight bevel gear for shafts at 90°, and by default its mate, meeting at the
 common cone apex. The teeth are spherical involutes of full depth at the heel, lofted to the apex
 and cut to a turned blank: back cone, front cone and back face. **Face width** and **Back
-thickness** are automatic at 0. A miter pair is 20:20.
+thickness** are automatic at 0. A miter pair is 20:20. Each gear prints standing on its back face.
+The back cone of a gear with fewer teeth than its mate would overhang it, leaning 90° less its
+pitch angle (64° on a 15:30 pinion), so a printed one leans 45°: its teeth keep their face and run
+on at the roots behind the heel, where the mate has no teeth.
+
+![A miter pair of straight bevel gears, 20:20, at 90°](images/bevel.png)
 
 `hypoid` makes one member of a hypoid pair, gear or pinion, as a spiral bevel with the shaft
 offset: an approximation for models and prints, not a cutting specification.
@@ -224,17 +308,30 @@ offset: an approximation for models and prints, not a cutting specification.
 `worm` makes a worm of 1 to 6 starts; its pitch diameter is the diameter factor × module.
 **Wheel's teeth** also builds the wheel in mesh, at the standard centre distance, and couples the
 two. `worm-wheel` makes the wheel alone: a helical gear whose helix is the worm's lead. Lead
-angles over 30° are refused: the wheel's teeth would foul the worm's root.
+angles over 30° are refused: the wheel's teeth would foul the worm's root. Both ends of the worm
+are chamfered at 45°, so the thread runs out to a firm edge.
+
+A printed worm is two halves, split along its axis, each printed lying on its cut: standing on an
+end, its thread would face down at 90° less the pressure angle, 70° at 20°. Its bore is a teardrop
+either way up. Where its core has room, a pin hole either side of the bore takes a piece of
+1.75 mm filament; the reply's `printed` section says how long to cut them. Push them into one
+half, glue the cut faces and press the other half on. A machined worm is one piece.
+
+![A worm and its 30-tooth wheel, in mesh](images/worm.png)
 
 ## Cycloidal gears
 
 `cycloidal` makes clock-style gears: epicycloid tips on hypocycloid flanks, drawn for one mate.
 They run correctly only with that tooth count and exactly at the centre distance the reply gives.
 
+![A 40-tooth cycloidal wheel and its 16-tooth pinion](images/cycloidal.png)
+
 ## Gearboxes
 
 Every gearbox part prints flat. The pins that planets and output discs turn on are holes for
-steel pins or screws, not printed studs.
+steel pins or screws, not printed studs. Printed planets turn on their pins, and compound gears on
+their shafts, with the sliding fit, and parts stacked on one axis keep the running gap between
+them.
 
 ### Planetary gearbox (`planetary-gearbox`)
 
@@ -246,12 +343,18 @@ The planets of every stage are placements of one part, and so are the carriers b
 The sun, the carriers and every planet are joined and coupled: turn the sun and the whole
 gearbox turns, the output the same way and ratio times slower.
 
+![A one-stage planetary gearbox: the ring housing with the sun and three planets in it, the output lifted off above](images/planetary-gearbox.png)
+
+![The planetary gearbox turning, seen from below: the sun driven, the planets running round it](images/planetary-gearbox-turning.gif)
+
 ### Gear train (`gear-train`)
 
 A compound spur reducer: an input pinion, compound gears (a gear with the next stage's pinion on
 it) alternating between two shafts, and an output gear; ratio (gear / pinion teeth) to the power
 of the stages. The compound gears turn freely on the shafts. **Build the two plates** adds a
 plate under and over the gears with the shafts' holes and a hole at each corner for a spacer.
+
+![A two-stage gear train, 12:36 twice: the input pinion, a compound gear and the output gear, the top plate and the output gear lifted to show them](images/gear-train.png)
 
 ### Cycloidal reducer (`cycloidal-reducer`)
 
@@ -262,6 +365,8 @@ output turns against the input. The disc is coupled to the eccentric and the out
 driving the eccentric shows the motion. One disc is not balanced: keep the speed low.
 
 `cycloidal-drive` makes the disc and the housing only, for your own eccentric and output.
+
+![A cycloidal drive's lobed disc, with six output holes, in its pin housing](images/cycloidal-drive.png)
 
 ## Pulleys and sprockets
 
@@ -277,6 +382,8 @@ driving the eccentric shows the motion. One disc is not balanced: keep the speed
 The outside diameter is the pitch diameter less the belt's pitch-line allowance, so a GT2
 20-tooth pulley is 12.22 mm. **Flanges** can be on both sides, below only, or left out (the face
 is then wider). The upper flange rises at 45° from the pulley, so it prints without support. A
+fine belt's grooves leave the pulley's teeth thin (GT2 2 mm and MXL, under one printed line of a
+0.4 mm nozzle): the reply says so, and a finer nozzle prints them solid. A
 pulley has up to 150 teeth; above 72 its teeth's corners are drawn sharp, which keeps a large
 pulley quick to build and is finer than a printer rounds them anyway.
 
@@ -289,7 +396,11 @@ and width. The thickness is automatic: 0.93 of the chain's inner width.
 `ratchet` makes a ratchet wheel that turns freely one way, and its pawl: the pawl's tip fills
 the tooth space, one side on a tooth's steep face and the other along the back of the tooth
 behind, which lifts it as the wheel turns. Its pivot lies on the tangent at the tooth, so the
-load passes through the pivot. The pawl needs a spring, or its weight, to stay in the teeth.
+load passes through the pivot; a printed pawl turns on it with the sliding fit. The pawl needs a
+spring, or its weight, to stay in the teeth. The more and smaller the teeth, the longer the arm
+that clears them, and the thinner the tip's heel along the tooth behind: the reply gives it as
+`pawl.tip_mm` and says when it is thinner than two printed lines; teeth that leave no room for
+the pawl at all are refused.
 
 `geneva` makes a Geneva drive of 3 to 24 slots: each turn of the driver moves the wheel one
 step and holds it still for the rest of the turn. The driver's pin enters each slot square to it,
@@ -298,56 +409,60 @@ ratio, so the two joints are not coupled.
 
 ## Printing gears
 
-- Print gears flat, the axis upright: teeth are strongest along the layers.
-- Module 1 or more for a 0.4 mm nozzle; 1.5 to 2 prints best.
-- Leave **Made by** on 3D printing. If your printer's holes come out tight, use Custom and raise
-  the bore clearance; if a pair still binds, raise the backlash.
+- Print each part on its print face: **File > Send to Slicer**, or an STL or 3MF export with
+  `lay_on_print_faces`, lays it down as it was drawn to print. Gears lie flat, the axis upright:
+  teeth are strongest along the layers.
+- Module 1 or more for a 0.4 mm nozzle; 1.5 to 2 prints best. 32P, 48P, 64P and Tamiya's 0.6 are
+  finer: the reply says so, and a 0.25 mm nozzle prints them better.
+- Leave **Made by** on 3D printing and give the design your printer's profile (OmiPrint's
+  **Printer profile**). If holes come out tight or loose, measure the hole compensation with
+  OmiPrint's hole ladder and save it in the profile, or change the fit class of that kind of hole:
+  snug for bores, sliding for the holes parts turn on, press for bearing seats. If a pair still
+  binds, choose **Custom** and raise the backlash: Custom then takes its bore clearance from the
+  form (0.2 mm to start), not from the profile.
 - Five or more walls and 35 % infill or more make teeth that last.
 - Herringbone gears print without support and stay in line by themselves.
+- Every part prints without support, standing on its print face, as OmiPrint's **Print check**
+  finds; `tools/print_audit.py` in [omicore](https://github.com/omigamedev/omicore) checks them all.
 - Turn on your slicer's elephant-foot compensation (0.15 to 0.2 mm): a flared first layer makes a
   gear too wide at its bottom face.
 - Grease printed gears, and keep PLA below about 55 °C.
 
-## Build
+## The Omi plugins
 
-OmiGears' code is in [omicore](https://github.com/omigamedev/omicore), the library all the Omi plugins are built from.
-This repository holds it in `core/` as a git submodule, pinned to the commit each release is built
-from, beside what is OmiGears' own: its Workshop listing (`solidcraft-workshop.json`, `workshop-description.md`, `images/`) and
-its release notes. Changes to the plugin are made, and issues opened, in omicore.
+OmiGears is one of the Omi plugins: parts and tools for SolidCraft, built on one shared library,
+[omicore](https://github.com/omigamedev/omicore), and made to be used together.
+
+| Plugin | What it makes |
+| --- | --- |
+| **OmiGears** | Gears, gear pairs and gearboxes, pulleys, sprockets, ratchets and Geneva drives |
+| [OmiPrint](https://github.com/omigamedev/omiprint) | The printer profile and its test pieces, a print check, support-free screw holes, and Split |
+| [OmiWheels](https://github.com/omigamedev/omiwheels) | Rims, tires, hex hubs and tracks |
+| [OmiDrive](https://github.com/omigamedev/omidrive) | Shafts, U-joints, couplings, bearings, differentials, gearboxes and axles |
+| [OmiChassis](https://github.com/omigamedev/omichassis) | Ball joints, arms, knuckles, shocks, steering, grid blocks and brackets |
+| [OmiPower](https://github.com/omigamedev/omipower) | Battery holders with contacts, motor and servo mounts, and trays |
+| [OmiMold](https://github.com/omigamedev/omimold) | Molds for casting resin and rubber, silicone mold boxes and tire ring molds |
+| [OmiLaser](https://github.com/omigamedev/omilaser) | Laser-cut plates, boxes, gears and engraving jigs, the kerf made up |
+| [OmiLaser Export](https://github.com/omigamedev/omilaser-export) | LightBurn projects and laser SVGs of OmiLaser's parts |
+
+## Building from source
+
+OmiGears is built from [omicore](https://github.com/omigamedev/omicore), the code all the Omi
+plugins share, held here in `core/` and pinned to the commit each release is built from:
+`plugins/omigears/` there holds its commands, forms, icons, pictures and tests. Changes to the plugin
+are made, and issues opened, in omicore.
 
 ```bash
 git clone --recursive https://github.com/omigamedev/omigears
 cd omigears
-rustup target add wasm32-unknown-unknown
-cargo install wasm-tools
 ./build.sh          # builds omigears-<version>.zip from core/
-./build.sh --test   # and runs OmiGears' host tests through SolidCraft
+./build.sh --test   # and runs its host tests in SolidCraft
 ```
 
-`build.sh` builds the plugin with omicore's own build and checks that the zip's id and version
-are the ones `solidcraft-workshop.json` lists. It needs Python 3; with `solidcraft-cli` on the
-`PATH` (or `SOLIDCRAFT_CLI` set to it; Windows installs it in `C:\Program Files\SolidCraft`) it
-also checks the package in SolidCraft. omicore's README describes the source and its tests.
-
-## Releasing
-
-1. In omicore, set OmiGears' version (it follows the SolidCraft release it targets) and push.
-2. Here, move `core/` to that commit (`git -C core fetch && git -C core checkout <commit>`), set
-   the `version` and the package's file name in `solidcraft-workshop.json`, and write
-   `release-notes/<version>.md`.
-3. Run `./build.sh --test`, commit, then tag (`v` and the version) and push both:
-   `git tag v0.51.0 && git push origin main v0.51.0`.
-4. Publish the release with the zip and the notes:
-   `gh release create v0.51.0 omigears-0.51.0.zip --title "OmiGears 0.51.0" --notes-file release-notes/0.51.0.md`.
-
-SolidCraft offers the release to installed copies at their next start or within a day.
-
-**Workshop.** OmiGears is listed at <https://workshop.solidcraft.io/plugin/omi/omigears>. The
-Workshop reads `solidcraft-workshop.json` from `main` and the files it names at the tag of its
-version. After each release, check `omigamedev/omigears` under **List from GitHub** on the
-Workshop's publish page. The listing's description is `workshop-description.md`, pasted into the
-listing's **Edit** › Description. The Workshop checks the file: a summary of at most 160 characters,
-a `description` of at most 200, and at most 10 tags.
+`./build.sh` needs Rust with the `wasm32-unknown-unknown` target, `wasm-tools` and Python 3; with
+`solidcraft-cli` on the `PATH` (or `SOLIDCRAFT_CLI` set to it) it also checks the package in
+SolidCraft. A release is made by `./release.sh` with the GitHub CLI: see the
+[plugin guide](https://github.com/omigamedev/omicore/blob/main/docs/plugin-guide.md#publishing-in-the-plugins-own-repository).
 
 Releases up to 0.50.3 were made in the repository now archived as
 [omigears-legacy](https://github.com/omigamedev/omigears-legacy). 0.50.3 is published here too,
@@ -355,16 +470,20 @@ the same package, so the Workshop and SolidCraft's update check find it here.
 
 ## Status
 
-Every entry has been run through SolidCraft 0.50.0 with `solidcraft-cli plugin test` (the cases
-in `plugin-tests/`). Pairs and sets drawn exact show no overlap in SolidCraft's interference
+Every entry is run through SolidCraft, 0.51.2 to 0.55.0, with `solidcraft-cli plugin test` (the cases in
+`plugin-tests/`): each entry with the print faces it marks; edits of spur gears and pairs, a
+herringbone gear, a bevel pair and a gearbox; a printer profile, a slicer that compensates holes
+and a diametral pitch.
+
+With OmiGears 0.50, pairs and sets drawn exact showed no overlap in SolidCraft's interference
 check beyond hairline contact (under 0.1 mm³), at rest and with their joints driven through
 several angles: spur, helical, internal, rack, bevel, worm and cycloidal pairs, the planetary
 gearbox of one to three stages, gear trains of one to four stages and the cycloidal reducer. The
-Geneva drive was stepped through a whole index with no overlap. Every entry has been edited
-through its record.
+Geneva drive was stepped through a whole index with no overlap, and every entry was edited
+through its record. 0.51.0 draws the teeth as 0.50 did.
 
-With default inputs a spur gear takes about a second, a spur pair 3 s, a planetary gearbox 4 s,
-a gear train 7 s, a herringbone gear 6 s (a job) and a bevel pair about 20 s (a job).
+With default inputs a spur gear takes about a second, a spur pair 3 s, a planetary gearbox 4 s and
+a gear train 7 s.
 
 ## License
 
